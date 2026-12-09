@@ -1,3 +1,4 @@
+
 name: Release Today Focus
 
 on:
@@ -18,9 +19,24 @@ jobs:
 
       - name: Package extension
         run: |
-          cd extension
-          zip -r "../Today-Focus-${GITHUB_REF_NAME}.zip" . \
-            -x "*.DS_Store"
+          if [ -f "extension/manifest.json" ]; then
+            EXT_DIR="extension"
+          elif [ -f "chrome/manifest.json" ]; then
+            EXT_DIR="chrome"
+          elif [ -f "manifest.json" ]; then
+            EXT_DIR="."
+          else
+            echo "Error: manifest.json not found"
+            find . -name manifest.json
+            exit 1
+          fi
+
+          echo "Extension directory: $EXT_DIR"
+
+          cd "$EXT_DIR"
+
+          zip -r "$GITHUB_WORKSPACE/Today-Focus-${GITHUB_REF_NAME}.zip" . \
+            -x ".git/*" ".github/*" "*.DS_Store" "*.zip"
 
       - name: Generate checksum
         run: |
