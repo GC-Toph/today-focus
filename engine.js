@@ -1,0 +1,9 @@
+globalThis.Engine = { fresh:()=>({work:25,rest:5,cycles:3,threshold:10,noise:'white',volume:.15,auto:true,mode:'ready',cycle:1,left:1500,last:0,seen:0,session:0,total:0,focus:0,completed:0,day:'',seq:0}), tick(s,idle,now){
+const day=new Date(now).toLocaleDateString(); if(s.day!==day){s.day=day;s.total=0;s.focus=0;s.completed=0;s.session=0;s.seen=0;}
+const dt=s.last?((now-s.last)>90000?0:Math.max(0,(now-s.last)/1000)):0; s.last=now;
+const active=Number.isFinite(idle)&&idle<s.threshold*60;
+if(active){if(!s.seen){s.session=0;s.seen=now;} s.session+=dt;s.total+=dt;}else if(s.seen){const correction=Math.min(s.session,Number.isFinite(idle)?s.threshold*60:0);s.total=Math.max(0,s.total-correction);s.session=0;s.seen=0;}
+if(s.mode==='ready'&&active&&s.auto){s.mode='work';s.left=s.work*60;s.cycle=1;s.seq++;return;}
+if(s.mode==='work'&&active){s.left-=dt;s.focus+=dt;} if(s.mode==='break')s.left-=dt;
+if(s.left<=0&&s.slot){if(s.mode==='work')s.completed++;s.mode='done';s.left=0;s.slot=false;s.seq++;return;}if(s.left<=0&&s.mode==='work'){s.completed++;s.mode='break';s.left=s.rest*60;s.seq++;}else if(s.left<=0&&s.mode==='break'){if(s.cycle>=s.cycles){s.mode='done';s.left=0;}else{s.cycle++;s.mode='work';s.left=s.work*60;}s.seq++;}
+}, command(s,m){if(m.type==='slot'){s.slot=true;s.mode=m.phase==='break'?'break':'work';s.left=Math.max(1,Number(m.seconds)||1);s.previous=null;s.seq++;return;}if(m.type==='reset')s.slot=false;if(m.type==='settings'){Object.assign(s,m.values);if(s.mode==='ready')s.left=s.work*60;}if(m.type==='start'){if(s.mode==='done'){s.cycle=1;s.left=s.work*60;}s.mode=s.previous||'work';s.previous=null;if(s.left<=0)s.left=s.work*60;s.seq++;}if(m.type==='pause'){s.previous=s.mode==='break'?'break':'work';s.mode='paused';}if(m.type==='reset'){s.mode='ready';s.previous=null;s.left=s.work*60;s.cycle=1;s.auto=false;}if(m.type==='skip'){s.left=0;}if(m.type==='delay'){s.mode='work';s.left=300;s.completed=Math.max(0,s.completed-1);s.seq++;}}};

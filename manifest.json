@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Today Focus",
+  "version": "3.0.0",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "idle",
+    "alarms",
+    "storage",
+    "notifications",
+    "offscreen"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "Pomodoro"
+  },
+  "icons": {
+    "128": "icon.png"
+  }
+}

@@ -1,0 +1,448 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Today | 专注与日程</title><style>
+        :root {
+            --primary: #4F46E5;
+            --bg: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text: #1F2937;
+            --hard-color: #EF4444;
+            --medium-color: #F59E0B;
+            --easy-color: #10B981;
+            --rest-bg: #E0E7FF;
+            --break-bg: #FEF3C7;
+            --night-bg: #1E293B;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        @media (max-width: 850px) {
+            .container { flex-direction: column; }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            flex: 1;
+        }
+
+        h2 { margin-top: 0; font-size: 1.15rem; border-bottom: 2px solid #F3F4F6; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center;}
+
+        label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 3px; }
+        input, select, button {
+            padding: 6px 8px;
+            border: 1px solid #D1D5DB;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            padding: 8px;
+        }
+        .btn-primary:hover { opacity: 0.9; }
+
+        /* Settings Card */
+        .settings-card {
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 0.82rem;
+        }
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .optimizer-card {
+            background: #F8FAFC;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 0.8rem;
+        }
+        .optimizer-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .optimizer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 10px;
+            margin-top: 10px;
+        }
+        .optimizer-grid input, .optimizer-grid select { width: 100%; }
+        .optimizer-hint { color: #64748B; line-height: 1.45; margin-top: 8px; }
+        .optimizer-stats {
+            display: none;
+            margin: 0 0 12px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            color: #475569;
+            font-size: 0.78rem;
+            line-height: 1.55;
+        }
+
+        /* Task Cards */
+        .task-card {
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #FAFAFA;
+        }
+        .task-header {
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #F3F4F6;
+        }
+        .task-body { padding: 8px 10px; border-top: 1px solid #E5E7EB; }
+
+        .edit-input {
+            border: 1px transparent;
+            background: transparent;
+            font-weight: bold;
+            font-size: 0.88rem;
+        }
+        .edit-input:hover, .edit-input:focus {
+            border: 1px solid #A1A1AA;
+            background: white;
+        }
+
+        .btn-sm {
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            border: 1px solid #D1D5DB;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-sm:hover { background: #F3F4F6; }
+        .btn-del { background-color: #EF4444; color: white; border: none; }
+
+        .subtask-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 5px;
+            background: white;
+            padding: 4px 6px;
+            border: 1px solid #E5E7EB;
+            border-radius: 4px;
+        }
+
+        /* Timeline styling */
+        .timeline-item {
+            display: flex;
+            margin-bottom: 6px;
+            border-left: 4px solid var(--primary);
+            background: #F9FAFB;
+            padding: 6px 10px;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.85rem;
+        }
+        .time-box { font-weight: bold; min-width: 105px; color: #4B5563; }
+        .slot-peak { border-left-color: var(--hard-color); background: #FEF2F2; }
+        .slot-rest { border-left-color: #8B5CF6; background: var(--rest-bg); }
+        .slot-break { border-left-color: var(--medium-color); background: var(--break-bg); font-size: 0.8rem; }
+        .slot-night { border-left-color: #1E293B; background: var(--night-bg); color: #F3F4F6; }
+        .slot-night .time-box { color: #9CA3AF; }
+
+
+        /* Eisenhower + completion workflow */
+        .new-task-grid {
+            display: grid;
+            grid-template-columns: minmax(150px, 2fr) 78px 100px minmax(155px, 1.2fr) 82px;
+            gap: 6px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+        .eisenhower-hint {
+            margin: 0 0 15px;
+            color: #64748B;
+            font-size: 0.76rem;
+            line-height: 1.45;
+        }
+        .priority-badge {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 2px 7px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+        .priority-badge.q1 { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+        .priority-badge.q2 { background: #DBEAFE; color: #1E40AF; border-color: #93C5FD; }
+        .priority-badge.q3 { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+        .priority-badge.q4 { background: #F3F4F6; color: #4B5563; border-color: #D1D5DB; }
+        .quadrant-select { max-width: 150px; }
+        .done-count {
+            color: #047857;
+            background: #D1FAE5;
+            border-radius: 999px;
+            padding: 2px 6px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .task-all-done { opacity: 0.72; }
+        .subtask-done { opacity: 0.62; }
+        .mini-done { color: #047857; font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+        .timeline-content { flex: 1; min-width: 0; }
+        .schedule-meta, .completed-meta {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 4px;
+            color: #64748B;
+            font-size: 0.7rem;
+        }
+        .schedule-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: 10px;
+            padding: 4px 7px;
+            border-radius: 6px;
+            background: #FFFFFF;
+            border: 1px solid #D1D5DB;
+            cursor: pointer;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+            align-self: center;
+        }
+        .schedule-check input { margin: 0; width: 15px; height: 15px; cursor: pointer; }
+        .completed-section {
+            margin: 14px 0 18px;
+            padding: 10px;
+            border: 1px solid #A7F3D0;
+            background: #ECFDF5;
+            border-radius: 10px;
+        }
+        .completed-section h3 { margin: 0 0 8px; color: #047857; font-size: 0.95rem; }
+        .completed-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 8px;
+            margin-bottom: 6px;
+            border-radius: 7px;
+            background: white;
+            border: 1px solid #D1FAE5;
+        }
+        .completed-item:last-child { margin-bottom: 0; }
+        .completed-main { flex: 1; min-width: 0; }
+        .empty-state { color: #64748B; font-size: 0.85rem; background: #F8FAFC; border: 1px dashed #CBD5E1; padding: 12px; border-radius: 8px; }
+
+        @media (max-width: 1050px) {
+            .new-task-grid { grid-template-columns: 1fr 80px 100px; }
+            .new-task-grid .wide-select { grid-column: span 2; }
+        }
+        @media (max-width: 600px) {
+            .new-task-grid { grid-template-columns: 1fr 80px; }
+            .new-task-grid .wide-select { grid-column: 1 / -1; }
+            .task-header { flex-wrap: wrap; }
+            .quadrant-select { max-width: none; }
+            .timeline-item { flex-wrap: wrap; }
+            .schedule-check { margin: 7px 0 0 auto; }
+        }
+
+    *{box-sizing:border-box}body{display:block;padding:24px;background:#f1f4f9} .shell{max-width:1540px;margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px}.topbar h1{font-size:25px;margin:0;letter-spacing:-.7px}.topbar p{font-size:13px;color:#64748b;margin:5px 0}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}.container{max-width:none;gap:16px}.panel{min-width:0;padding:16px;box-shadow:0 2px 12px #243b5510}.focus-panel{position:sticky;top:16px;background:white;border-radius:14px;padding:20px;box-shadow:0 2px 12px #243b5510}.focus-panel h2{margin:0 0 12px}.settings{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:15px}.settings input{width:100%;margin-top:5px}.status{text-align:center;color:#4f46e5;font-weight:700;margin-top:22px}.timer{text-align:center;font-size:66px;font-weight:750;letter-spacing:-4px;font-variant-numeric:tabular-nums}.cycle-info{text-align:center;color:#64748b;font-size:12px;margin-bottom:16px}.controls{display:flex;gap:6px;justify-content:center}.controls button,#nextSlot{background:#4f46e5;color:white;border:0;padding:9px 12px;cursor:pointer}.controls button:disabled{opacity:.4}.noise-controls{margin-top:20px}.noise-controls select,.noise-controls input{width:100%;margin:5px 0 12px}.tips-container{background:#f1f5f9;padding:12px;border-radius:8px;font-size:12px;line-height:1.6}.tip-title{font-weight:bold}.link-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.link-actions button{font-size:11px;cursor:pointer}.focus-launch{margin-left:7px;align-self:center;color:#4338ca;white-space:nowrap}.new-task-grid{grid-template-columns:1fr 75px 88px}.new-task-grid .wide-select{grid-column:span 2}.task-header,.subtask-row{flex-wrap:wrap}.timeline-item{flex-wrap:wrap}.time-box{min-width:95px}.work-phase .focus-panel{border-top:4px solid #4f46e5}.break-phase .focus-panel{border-top:4px solid #10b981}#linkedTask{font-size:14px;font-weight:700;overflow-wrap:anywhere;color:#4338ca}#hint,#stats{font-size:12px;color:#64748b;line-height:1.6}#notice{position:fixed;inset:auto 24px 24px auto;z-index:10;background:#1e293b;color:white;border-radius:12px;padding:16px;box-shadow:0 8px 30px #0003;max-width:320px} @media(max-width:1150px){.container{flex-direction:column}}@media(max-width:760px){body{padding:12px}.workspace{display:flex;flex-direction:column}.focus-panel{position:static;order:-1;width:100%}.container{width:100%}.topbar{flex-wrap:wrap}}</style></head><body><main class="shell"><header class="topbar"><div><h1>Today / 专注与日程</h1><p>计划、执行、休息与复盘 · 一个工作台</p></div><span id="todayDate"></span></header><div class="workspace">
+
+<div class="container">
+    <!-- 左侧：设置与任务录入 -->
+    <div class="panel">
+        <h2>
+            工作时间设置
+            <button class="btn-sm" data-onclick="resetDefaults()">重置数据</button>
+        </h2>
+        <div class="settings-card">
+            <div style="margin-bottom: 8px;">
+                <label>一日开始时间</label>
+                <input type="time" id="dayStart" data-onchange="saveSettings()">
+            </div>
+            <div class="settings-grid">
+                <div>
+                    <label>上午黄金期</label>
+                    <input type="time" id="mStart" data-onchange="saveSettings()"> ~ 
+                    <input type="time" id="mEnd" data-onchange="saveSettings()">
+                </div>
+                <div>
+                    <label>下午黄金期</label>
+                    <input type="time" id="aStart" data-onchange="saveSettings()"> ~ 
+                    <input type="time" id="aEnd" data-onchange="saveSettings()">
+                </div>
+            </div>
+        </div>
+
+        <div class="optimizer-card">
+            <div class="optimizer-head" data-onclick="toggleOptimizerSettings()">
+                <strong>优化参数</strong>
+                <span id="optimizerToggle">展开 ▾</span>
+            </div>
+            <div id="optimizerBody" style="display:none;">
+                <div class="optimizer-grid">
+                    <div>
+                        <label>大任务最大主动段数</label>
+                        <select id="maxMainRuns" data-onchange="saveSettings()">
+                            <option value="1">1（强连续，推荐）</option>
+                            <option value="2">2（允许一次拆分）</option>
+                            <option value="3">3（较灵活）</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>主任务分裂惩罚</label>
+                        <input type="number" id="fragmentPenalty" min="0" step="10" data-onchange="saveSettings()">
+                    </div>
+                    <div>
+                        <label>主任务切换惩罚</label>
+                        <input type="number" id="switchPenalty" min="0" step="5" data-onchange="saveSettings()">
+                    </div>
+                    <div>
+                        <label>固定长休切割惩罚</label>
+                        <input type="number" id="hardBreakPenalty" min="0" step="10" data-onchange="saveSettings()">
+                    </div>
+                    <div>
+                        <label>黄金期错配 / 分钟</label>
+                        <input type="number" id="peakPenalty" min="0" step="0.1" data-onchange="saveSettings()">
+                    </div>
+                    <div>
+                        <label>未完成 / 分钟</label>
+                        <input type="number" id="unfinishedPenalty" min="0" step="0.5" data-onchange="saveSettings()">
+                    </div>
+                    <div>
+                        <label>固定中断前最小启动窗口</label>
+                        <input type="number" id="minStartWindow" min="0" max="25" step="1" data-onchange="saveSettings()">
+                    </div>
+                    <div>
+                        <label>退火迭代次数</label>
+                        <input type="number" id="annealIterations" min="500" max="30000" step="500" data-onchange="saveSettings()">
+                    </div>
+                </div>
+                <div class="optimizer-hint">
+                    “主动段”只统计被其他主任务插入造成的拆分；5/15 分钟生理休息不会增加主动段。午餐、冥想、晚餐属于硬中断，会重置连续工作并单独计入切割成本。
+                </div>
+            </div>
+        </div>
+
+        <h2>添加新任务</h2>
+        <div class="new-task-grid">
+            <input type="text" id="newTaskTitle" placeholder="任务名称 (如: 撰写报告)">
+            <input type="number" id="newTaskDur" placeholder="时长(分)" value="45">
+            <select id="newTaskDiff">
+                <option value="high">困难</option>
+                <option value="medium" selected>中等</option>
+                <option value="low">简单</option>
+            </select>
+            <select id="newTaskQuadrant" class="wide-select">
+                <option value="q1">Q1 重要且紧急｜立即做</option>
+                <option value="q2" selected>Q2 重要不紧急｜计划做</option>
+                <option value="q3">Q3 紧急不重要｜尽量委派</option>
+                <option value="q4">Q4 不重要不紧急｜减少/删除</option>
+            </select>
+            <button class="btn-primary" data-onclick="addMainTask()">添加</button>
+        </div>
+
+        <h2>任务列表 (拆分为可选)</h2>
+        <div id="taskList"></div>
+
+        <button class="btn-primary" style="background-color: #10B981; margin-top: 15px; padding: 10px;" data-onclick="generateSchedule()">🚀 生成智能优化日程</button>
+    </div>
+
+    <!-- 右侧：生成的日程表 -->
+    <div class="panel">
+        <h2>今日高效日程安排</h2>
+        <div id="optimizerStats" class="optimizer-stats"></div>
+        <div id="completedSection" class="completed-section" style="display:none;">
+            <h3>✅ 已完成</h3>
+            <div id="completedList"></div>
+        </div>
+        <div id="scheduleTimeline">
+            <p style="color: #9CA3AF; font-size: 0.85rem;">添加任务后点击生成。使用“子任务包 + 主任务连续性约束”的优化：子任务内部不可被其他任务插入；同一主任务默认只允许 1 个主动段，再用模拟退火搜索主任务/子任务包的全局顺序。5/15 分钟休息只暂停，午餐、冥想、晚餐属于硬中断并计入切割成本。</p>
+        </div>
+
+        <!-- 新增：未完成任务区域 -->
+        <div id="unfinishedSection" style="margin-top: 25px; display: none;">
+            <h2 style="color: #EF4444; border-bottom-color: #FCA5A5; font-size: 1rem;">
+                ⚠️ 今日未安排/需延期任务
+            </h2>
+            <div id="unfinishedList"></div>
+        </div>
+    </div>
+</div>
+
+<aside class="focus-panel">
+        <h2>专注控制台</h2><div id="linkedTask">自由专注</div><div class="link-actions"><button id="nextSlot">执行当前 / 下一日程</button><button id="finishLinked">完成关联任务</button><button id="clearLinked">解除关联</button></div>
+        
+        <div class="settings">
+            <label>工作 (分钟)<input type="number" id="workTime" value="25" min="1"></label>
+            <label>休息 (分钟)<input type="number" id="breakTime" value="5" min="1"></label>
+            <label>循环次数<input type="number" id="totalCycles" value="3" min="1"></label>
+        </div>
+
+        <div class="status" id="statusText">准备就绪</div>
+        <div class="timer" id="timerDisplay">25:00</div>
+        <div class="cycle-info" id="cycleDisplay">当前循环: 0 / 3</div>
+
+        <div class="controls">
+            <button id="startBtn">开始</button>
+            <button id="pauseBtn" disabled>暂停</button>
+            <button id="resetBtn">重置</button>
+        </div>
+
+        <div class="noise-controls">
+            <label>
+                专注背景音 (工作时自动播放):
+                <select id="noiseSelect">
+                    <option value="none">静音</option><option value="white" selected>白噪音 (White Noise)</option>
+                    <option value="pink">粉红噪音 (Pink Noise)</option>
+                    <option value="binaural">40Hz 双耳节拍 (需佩戴双声道耳机)</option>
+                </select>
+            </label>
+            <label>
+                背景音量调节:
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.15">
+            </label>
+        </div>
+
+        <div class="tips-container">
+            <div class="tip-title">💡 tips</div>
+            <div id="tipText">加载中...</div>
+        </div>
+    <div style="margin-top:18px;text-align:left;font-size:14px"><label><input type="checkbox" id="auto"> 自动开始</label>　<label>闲置阈值 <input id="threshold" type="number" min="1" max="60" value="10" style="width:48px"> 分钟</label><p id="stats"></p><p id="hint"></p><button id="skip">跳过当前阶段</button> <button id="login" hidden>登录自启</button></div></aside></div></main><div id="notice" hidden role="status"></div><script src="engine.js"></script><script src="planner.js"></script><script src="ui.js"></script><script src="link.js"></script></body></html>
